@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Unban Request</title>
+<style>
+:root{--orange:#ff9933;--accent:#ff6600;--bg1:#0d0d0d}
+body {
+  background: radial-gradient(circle at top, #1a1a1a, var(--bg1));
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  margin: 0;
+}
+.container {
+  display: flex;
+  gap: 30px;
+  padding: 40px;
+  border-radius: 24px;
+  background: rgba(25, 25, 25, 0.92);
+  box-shadow: 0 18px 50px rgba(0,0,0,0.95);
+  backdrop-filter: blur(14px);
+}
+.left, .right {
+  background: linear-gradient(180deg, rgba(40,40,40,0.95), rgba(28,28,28,0.9));
+  padding: 28px;
+  border-radius: 20px;
+  box-shadow: inset 0 0 12px rgba(255, 102, 0, 0.14);
+}
+.left{width:340px}
+h3{color:var(--orange);margin:0 0 8px;font-size:22px}
+p{font-size:14px;color:#cfcfcf;margin:0 0 16px}
+label{color:var(--orange);font-size:13px}
+select,input{width:100%;padding:12px;margin:8px 0 16px;border-radius:12px;border:1px solid rgba(255,160,100,0.06);background:#111;color:#fff;font-size:15px}
+select:focus,input:focus{box-shadow:0 0 10px rgba(255,102,0,0.14);border-color:var(--accent)}
+.btn-ok{background:linear-gradient(45deg,var(--accent),#ff8533);color:#fff;border:none;padding:12px 28px;border-radius:12px;cursor:pointer;font-weight:700;font-size:15px;box-shadow:0 8px 22px rgba(255,102,0,0.28)}
+.btn-ok:active{transform:translateY(1px)}
+.payment-methods{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:18px}
+.pay-btn{padding:12px;border-radius:12px;border:none;cursor:pointer;background:#2a2a2a;color:#fff;font-weight:700;transition:0.3s}
+.pay-btn.active{background:linear-gradient(45deg,var(--accent),#ff9933);box-shadow:0 6px 18px rgba(255,102,0,0.5)}
+.right{width:340px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.qr-wrap{display:flex;align-items:center;gap:18px}
+.qr{background:#fff;padding:16px;border-radius:18px;box-shadow:0 10px 26px rgba(0,0,0,0.6)}
+.qr img{display:block;width:220px;height:220px;border-radius:10px}
+/* circular timer */
+.circle-timer{width:86px;height:86px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:linear-gradient(180deg,#111,#0b0b0b);box-shadow:0 8px 18px rgba(0,0,0,0.6);position:relative}
+.time-text{font-weight:700;color:#ffdca8}
+.status{margin-top:6px;font-size:15px;color:var(--orange);min-height:20px}
+.expired{color:#d9534f;font-weight:700}
+.confirmed{color:#28a745;font-weight:800}
+/* SVG progress styling */
+svg {transform: rotate(-90deg)}
+.progress-bg{stroke:#222;stroke-width:8;fill:none}
+.progress-bar{stroke:var(--accent);stroke-width:8;stroke-linecap:round;fill:none;transition:stroke-dashoffset 0.4s linear}
+.change-qr-btn{margin-top:8px;background:#2a2a2a;color:#fff;border:none;padding:8px 12px;border-radius:10px;cursor:pointer;transition:0.3s}
+.change-qr-btn:hover{background:linear-gradient(45deg,var(--accent),#ff9933);color:#fff}
+@media (max-width:760px){
+  body{height:auto;min-height:100vh;padding:20px;align-items:flex-start}
+  .container{flex-direction:column;padding:24px;width:100%;max-width:500px}
+  .left,.right{width:100%}
+  .left{order:-1}
+  .qr img{width:180px;height:180px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="left">
+  <h3>Unban Request</h3>
+  <p>Instant unban after payment. Enter UID and press <b>Ok</b>. Timer starts automatically.</p>
+  <label>Select Region</label>
+  <select id="region-select">
+    <option>India</option>
+    <option>Other</option>
+  </select>
+  <label>Enter UID</label>
+  <input id="uid-input" type="text" placeholder="Enter UID (e.g. 123456789)" />
+  <div style="display:flex;gap:12px;align-items:center">
+    <button id="okBtn" class="btn-ok">Ok</button>
+    <div style="flex:1"></div>
+  </div>
+  <div class="payment-methods" style="margin-top:22px">
+    <button class="pay-btn" onclick="setActive(this)">UPI</button>
+    <button class="pay-btn" onclick="setActive(this)">Google Pay</button>
+    <button class="pay-btn" onclick="setActive(this)">PhonePe</button>
+    <button class="pay-btn" onclick="setActive(this)">Paytm</button>
+  </div>
+</div>
+
+<div class="right">
+  <h3>Pay ₹300</h3>
+  <div class="qr-wrap" aria-hidden="false">
+    <div class="qr">
+      <img id="qrImg" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=upi://pay?pa=9399031961@fam&am=300" alt="QR Code" />
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+      <div class="circle-timer" title="Time remaining">
+        <svg width="70" height="70" viewBox="0 0 100 100">
+          <circle class="progress-bg" cx="50" cy="50" r="36"></circle>
+          <circle class="progress-bar" cx="50" cy="50" r="36" stroke-dasharray="226" stroke-dashoffset="0"></circle>
+        </svg>
+        <div style="position:absolute;pointer-events:none;font-size:12px;">
+          <div id="timeText" class="time-text">05:00</div>
+        </div>
+      </div>
+      <div id="timerLabel" style="color:#d9c79a;font-weight:700;font-size:13px">Remaining</div>
+    </div>
+  </div>
+  <div id="status" class="status">Waiting for payment...</div>
+  <!-- Change QR button -->
+  <button id="changeQRBtn" class="change-qr-btn">Change QR Code</button>
+</div>
+</div>
+
+<script>
+// Timer configuration
+const TOTAL = 300;
+let remaining = TOTAL;
+let intervalId = null;
+
+const timeText = document.getElementById('timeText');
+const progBar = document.querySelector('.progress-bar');
+const status = document.getElementById('status');
+const okBtn = document.getElementById('okBtn');
+const qrImg = document.getElementById('qrImg');
+const changeQRBtn = document.getElementById('changeQRBtn');
+
+const CIRC = 2 * Math.PI * 36;
+progBar.style.strokeDasharray = CIRC.toFixed(2);
+
+function formatTime(s){
+  const m = Math.floor(s/60).toString().padStart(2,'0');
+  const sec = Math.floor(s%60).toString().padStart(2,'0');
+  return `${m}:${sec}`;
+}
+
+function updateProgress(){
+  const fraction = Math.max(0, remaining) / TOTAL;
+  const offset = (1 - fraction) * CIRC;
+  progBar.style.strokeDashoffset = offset.toFixed(2);
+  timeText.textContent = formatTime(remaining);
+
+  if(remaining <= 0){
+    clearInterval(intervalId);
+    status.textContent = 'Time expired — please refresh QR';
+    status.classList.remove('confirmed');
+    status.classList.add('expired');
+  }
+}
+
+function startTimer(reset=true){
+  if(reset){
+    remaining = TOTAL;
+    clearInterval(intervalId);
+  }
+  updateProgress();
+  intervalId = setInterval(()=>{
+    remaining -= 1;
+    updateProgress();
+  },1000);
+}
+
+window.addEventListener('load', ()=> startTimer(true));
+
+okBtn.addEventListener('click', ()=>{
+  const uid = document.getElementById('uid-input').value.trim();
+  if(!uid){
+    alert('Please enter UID first');
+    return;
+  }
+  const upi = encodeURIComponent(`upi://pay?pa=9399031961@fam&pn=DemoUser&am=300&tn=Unban+UID:${uid}`);
+  qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${upi}`;
+
+  status.textContent = 'Waiting for payment...';
+  status.classList.remove('expired');
+  status.classList.remove('confirmed');
+  startTimer(true);
+});
+
+// Make clicked payment method orange
+function setActive(el){
+  document.querySelectorAll('.pay-btn').forEach(btn=>btn.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Change QR code without changing UPI ID
+changeQRBtn.addEventListener('click', ()=>{
+  // Add a random parameter to force new QR code
+  const baseUPI = 'upi://pay?pa=9399031961@fam&am=300';
+  const newQR = encodeURIComponent(baseUPI + '&rnd=' + Math.random());
+  qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${newQR}`;
+
+  status.textContent = 'QR code updated';
+  status.classList.remove('expired');
+  status.classList.remove('confirmed');
+  startTimer(true);
+});
+</script>
+</body>
+</html>
